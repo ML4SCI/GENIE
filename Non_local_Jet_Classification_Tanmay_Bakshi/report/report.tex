@@ -1,0 +1,211 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.6cm,top=1.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,caption,xcolor,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=0pt,topsep=2pt}
+\setlength{\parskip}{0.1em}\setlength{\textfloatsep}{8pt}\setlength{\intextsep}{6pt}
+
+\title{\textbf{Non-Local GNNs for Jet Classification: Going beyond Graphs}\\[0.3em]
+\large SimplNN --- a Topological Message-Passing Simplicial Neural Network}
+\author{Tanmay Bakshi}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Message-passing graph neural networks encode particle jets through pair-wise, local relationships. I propose
+going beyond the limitations of locality and learning ``global shape descriptors'' for Particle Clouds. Each jet
+becomes a Vietoris--Rips simplicial complex in the $(\Delta\eta,\Delta\phi)$ plane, with physics features on
+particles (0-simplices), particle pairs (1-simplices) and particle triplets (2-simplices). \emph{SimplNN} then
+classifies jets by passing messages within and \emph{between} these levels. A first version of the pipeline did
+not learn: its loss stayed at $\ln 2$ while the simplicial convolution model was fed random features. After
+replacing those with physics features and fixing the data preparation, a simplicial complex convolutional network
+reaches a test AUC of 0.981 and a background rejection of 520 at 30\% signal efficiency on the Top Quark Tagging
+Reference Dataset, trained on 100k jets for at most 5 epochs on a single CPU. Ablations show that the complex's
+topology alone carries signal, that connecting particles through 1-simplices clearly beats treating them as an
+unconnected set, and that a larger Rips radius helps, while 2-simplices give no clear further gain at this budget.
+\end{abstract}
+
+\section{Introduction}
+The quest for new physics has encompassed and intrigued physicists for decades, and the Large Hadron Collider at
+CERN has been a pioneering force of this effort. At the LHC, high-energy proton--proton collisions can create new,
+unstable particles, which then decay to produce sprays of outgoing particles. These sprays, called \emph{jets},
+are an event topology governed by Quantum Chromodynamics (QCD). A core task of data analytics at the CERN
+experiments is \emph{jet tagging}: tying each jet to the particle it originated from. The Machine Learning
+revolution has transformed this task.
+
+Jets have been treated as images, sequences, trees, graphs and sets~\cite{kasieczka2019}. The state of the art
+regards a jet as a Point Cloud (the \emph{Particle Cloud}) and builds a dynamic graph over it. This is the approach
+of ParticleNet~\cite{particlenet}, which reaches 94\% accuracy and an AUC of 0.9858 on top tagging. Message-passing
+GNNs (MPGNNs), however expressive, have three limitations:
+(1)~they can only encode \emph{pair-wise} relationships, via edges; (2)~\emph{over-squashing} surfaces when
+they are made deep; and (3)~they cannot account for long-range dependencies in the shallow-hop setting.
+Given the Point Clouds, is it possible to go beyond encoding pair-wise, local information and learn a
+``Global Shape Descriptor'' for our jets? For this, I use concepts from Algebraic Topology, Topological Data
+Analysis and Geometric Deep Learning to build \emph{SimplNN}.
+
+\section{Topological properties and simplices}
+At the heart of Topological Data Analysis lies the Manifold Hypothesis: real-world, high-dimensional data lies
+on low-dimensional manifolds embedded within the high-dimensional space. To encode a notion of topology on a Point
+Cloud, I need a topological space. A \emph{simplicial complex} provides one. A single node is a 0-simplex, an edge
+connecting two nodes is a 1-simplex, a filled triangle is a 2-simplex, and so on. Graphs and GNNs have been
+successful at learning pair-wise relationships. Simplicial complexes can also hold \emph{part-of-whole}
+information, which gives them higher expressivity and more non-locality than graphs.
+
+This matters physically. A hadronically decaying top quark produces a jet with three hard \emph{prongs}, each a
+dense cluster of particles, and a mass near 173\,GeV. A QCD jet usually has one dense core. Telling them apart
+is a question about the \emph{shape} of the particle cloud (Fig.~\ref{fig:jets}).
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.54\linewidth]{figures/jets_complex.pdf}
+  \caption{A typical top jet and QCD jet as Vietoris--Rips complexes ($r=0.1$) in the $(\Delta\eta,\Delta\phi)$
+  plane. Marker size is proportional to the particle's share of the jet's $p_T$; shaded areas are 2-simplices.
+  The top jet's three prongs show up as three separate clusters of triangles.}
+  \label{fig:jets}
+\end{figure}
+
+\section{The SimplNN pipeline}
+The Top Quark Tagging Reference Dataset~\cite{kasieczka2019} provides 1.2M training, 400k validation and 400k test
+events. For each, the leading 200 constituent four-momenta $(p_x,p_y,p_z,E)$ are stored, together with the flag
+\texttt{is\_signal\_new} (1 for top, 0 for QCD). Here I use 100k training, 10k validation and 30k test jets.
+Figure~\ref{fig:arch} shows the workflow. A feature-processing stage (Dask, Awkward, Vector) feeds a topological
+module, which uses GUDHI to build each complex as a \emph{Simplex Tree} up to \texttt{max\_dim}\,=\,2. A
+simplicial convolution model then classifies the jet.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.66\linewidth]{figures/architecture.png}
+  \caption{Workflow for SimplNN, as originally designed. In this work the ``Rand.\ Feats.'' input is replaced by
+  physics features on every simplex, and the complex is built on $(\Delta\eta,\Delta\phi)$ relative to the jet axis.}
+  \label{fig:arch}
+\end{figure}
+
+\paragraph{What had to change.}
+Trained as first built, the model's loss stayed at $\ln 2=0.693$ and its test accuracy stayed at 0.442: every
+jet was predicted as the same class. I found these causes:
+\textbf{(i)} the convolution model received \emph{random} node, edge and face features;
+\textbf{(ii)} the coordinate labelled $y$ was the Cartesian momentum $p_y$ in GeV, not the rapidity, so distances
+mixed GeV with radians;
+\textbf{(iii)} the complexes had no triangles, so every forward pass raised an index error that was silently
+caught;
+\textbf{(iv)} the labels became misaligned after the first skipped jet; and
+\textbf{(v)} the test loop compared predictions against a training label.
+All of these are now fixed, and 28 tests guard the pipeline. For example, the tests check that $B_1B_2=0$, that
+every Laplacian spectrum lies in $[-1,1]$, and that batched outputs equal per-jet outputs. The model also passes
+an overfitting check: 100\% accuracy on 256 real jets.
+
+\paragraph{Feature hierarchy.}
+My earlier write-up left ``devising suitable feature hierarchies and instantiating features for domains of each
+level'' as future work. Each level now carries its own physics features, standardised with training-split
+statistics:
+\begin{itemize}
+  \item \textbf{0-simplices (particles):} $\log p_T$, $\log E$, $\log(p_T/p_T^{\rm jet})$, $\log(E/E^{\rm jet})$, $\Delta\eta$, $\Delta\phi$, $\Delta R$ to the jet axis.
+  \item \textbf{1-simplices (pairs):} $\Delta R_{ij}$, $\log k_T=\log(\min(p_{T,i},p_{T,j})\Delta R_{ij})$, the momentum sharing $z$, $\log m^2_{ij}$.
+  \item \textbf{2-simplices (triplets):} $\log m^2_{ijk}$, $p_T$ fraction, area and perimeter in $(\Delta\eta,\Delta\phi)$.
+  \item \textbf{Jet:} $\log p_T$, $\log E$, mass, multiplicity and girth, appended at the readout.
+\end{itemize}
+The complex is the exact Rips complex at radius $r$ on the 64 leading constituents. It replaces the sparse
+approximation (sparsity 0.8) used before. The boundary maps $B_1,B_2$ define the Hodge Laplacians
+$L_0=B_1B_1^\top$, $L_1=B_1^\top B_1+B_2B_2^\top$ and $L_2=B_2^\top B_2$. These are applied in factored form:
+$B_2^\top B_2$ is dense when triangles overlap heavily, and never building it made training about twice as fast.
+
+\section{Topological message passing}
+Like GNNs, which put features on nodes or edges, a simplicial network puts features on every simplex and lets them
+talk. \textbf{SCNN}~\cite{ebli2020} filters each level $k$ with Chebyshev polynomials of its normalised Hodge
+Laplacian. Its levels meet only at the readout. \textbf{SCCNN}~\cite{yang2023} also passes messages
+\emph{between} levels. The layer I use for level $k$ is
+\begin{equation*}
+h_k \leftarrow h_k + \sigma\Big(\mathrm{LN}\big(W[h_k,\,T_j(\tilde L_{k,\downarrow})h_k,\,T_j(\tilde L_{k,\uparrow})h_k]
+ + W_{\rm lo}[B_k^\top h_{k-1},\,\overline{B}_k^\top h_{k-1}]
+ + W_{\rm hi}[B_{k+1}h_{k+1},\,\overline{B}_{k+1}h_{k+1}]\big)\Big).
+\end{equation*}
+Here $T_j$ are Chebyshev polynomials of the lower and upper Laplacians, and $\overline{B}$ is the degree-normalised
+unsigned incidence matrix. The signed messages carry oriented differences, and the unsigned messages carry
+neighbourhood means, as in MPSN~\cite{bodnar2021}. After three layers, a particle already knows about the pairs and
+triplets it belongs to: this is the hierarchy of relations and multi-relation coupling that simplicial complexes
+offer. Mean and max pooling per level, together with the jet features, feed an MLP that outputs one logit.
+
+\section{Results}
+\begin{figure}[h]
+  \centering
+  \begin{minipage}{0.36\linewidth}
+    \includegraphics[width=\linewidth]{figures/learning_curves.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}{0.57\linewidth}
+    \small
+    \begin{tabular}{lccc}
+      \toprule
+      Model (20k train jets) & Val AUC & Test AUC & Test $1/\epsilon_B$ \\
+      \midrule
+      Original pipeline     & $\approx$0.5 & --- & --- \\
+      Jet-level logistic    & 0.925 & --- & --- \\
+      DeepSets (no complex) & 0.961 & --- & --- \\
+      SCNN, random features & 0.886 & --- & --- \\
+      SCNN, physics         & 0.974 & 0.970 & 214 \\
+      SCCNN, physics        & 0.978 & 0.974 & 321 \\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}
+  \caption{Left: validation AUC during training (20k training jets, $r=0.2$). Right: summary; test metrics use
+  5k test jets and the best-validation checkpoint. $1/\epsilon_B$ is the background rejection at 30\% signal
+  efficiency, which is noisy at this test size.}
+  \label{fig:curves}
+\end{figure}
+
+Three observations stand out in Fig.~\ref{fig:curves}. \textbf{Physics features matter most:} on the same model
+and complex, they lift the AUC from 0.886 to 0.974. \textbf{The topology alone carries signal:} even with random
+features, the correctly built complex reaches 0.886. The original chance-level result therefore came mainly from
+the data bugs. \textbf{Topology adds to particles:} both simplicial models beat DeepSets, which sees the same
+particles with no complex.
+
+\begin{figure}[h]
+  \centering
+  \begin{minipage}[c]{0.47\linewidth}\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{llcccc}
+      \toprule
+      $r$ & levels & params & acc & AUC & $1/\epsilon_B$ \\
+      \midrule
+      \csname @@input\endcsname figures/ablation_table.tex
+      \bottomrule
+    \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.51\linewidth}
+    \IfFileExists{figures/ablation.pdf}{\includegraphics[width=\linewidth]{figures/ablation.pdf}}{}
+  \end{minipage}
+  \caption{SCCNN ablations over the Rips radius $r$ and the highest simplex level used (100k training jets,
+  30k test jets, at most 5 epochs with early stopping). Left: test metrics. Right: the same as bars.}
+  \label{tab:ablation}
+\end{figure}
+
+Table~\ref{tab:ablation} isolates the value of the complex. The ``no links'' rows use particle features only, with
+no message passing between particles, so they do not depend on $r$. Adding 1-simplices raises the test AUC from
+0.974 to 0.978 at $r=0.1$ and to 0.981 at $r=0.2$, with the rejection rising from 290 to 408 and 520. Adding
+2-simplices changes little (AUC 0.977 and 0.980, rejection 368 and 539) while costing 3--5$\times$ more time per
+epoch. With one seed and 5 epochs these differences of $\sim$0.001 in AUC are within noise; the gains from edges
+and from the larger radius are not.
+
+\section{Outlook}
+Topological MPNNs are promising candidates to surpass traditional GNNs in tasks like jet tagging, given the
+relevant optimizations. Next, I will train the best configuration to convergence and compare against ParticleNet on the full
+1.2M training jets with multiple seeds. I will also use \emph{Filtration Pruning} to compress the complexes down to
+the bare essentials, since cost is set by the number of triangles (about 230 per jet at $r=0.1$ against about 1050
+at $r=0.2$). Finally, I will build, visualise and benchmark other complexes, in particular Combinatorial Complexes.
+
+\paragraph{Acknowledgements.} This project started in the 30th cohort of Google Summer of Code (2024) with
+ML4SCI. I thank my mentors Tom Magorsch and Prof.\ Sergei Gleyzer.
+
+\footnotesize
+\begin{thebibliography}{9}\setlength\itemsep{0pt}
+\bibitem{kasieczka2019} G.~Kasieczka et al., ``The Machine Learning Landscape of Top Taggers,'' SciPost Phys.\ 7, 014 (2019); data: \href{https://zenodo.org/records/2603256}{zenodo 2603256}.
+\bibitem{particlenet} H.~Qu, L.~Gouskos, ``ParticleNet: Jet Tagging via Particle Clouds,'' Phys.\ Rev.\ D 101, 056019 (2020).
+\bibitem{ebli2020} S.~Ebli, M.~Defferrard, G.~Spreemann, ``Simplicial Neural Networks,'' NeurIPS 2020 TDA Workshop, \href{https://arxiv.org/abs/2010.03633}{arXiv:2010.03633}.
+\bibitem{yang2023} M.~Yang, E.~Isufi, ``Convolutional Learning on Simplicial Complexes,'' \href{https://arxiv.org/abs/2301.11163}{arXiv:2301.11163} (2023).
+\bibitem{bodnar2021} C.~Bodnar et al., ``Weisfeiler and Lehman Go Topological: Message Passing Simplicial Networks,'' ICML 2021, \href{https://arxiv.org/abs/2103.03212}{arXiv:2103.03212}.
+\bibitem{blog} T.~Bakshi, ``Non-Local GNNs for Jet Classification: Going beyond Graphs,'' Medium (2024), \href{https://medium.com/@pankajbakshi88/non-local-gnns-for-jet-classification-going-beyond-graphs-5b62286e5c58}{link}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,6 @@
+{"config": {"data": "data_simplicial/r0.2", "model": "scnn", "features": "physics", "ranks": "0,1,2", "epochs": 5, "batch_size": 128, "lr": 0.001, "weight_decay": 0.0001, "hidden": 64, "layers": 3, "K": 3, "overfit": 0, "max_train": 0, "seed": 0, "workers": 0, "out": "runs/smoke"}, "params": 138497}
+{"epoch": 1, "sec": 146.0, "train_acc": 0.8085, "train_auc": 0.8851, "train_rej30": 28.2102, "train_loss": 0.4268, "val_acc": 0.8826, "val_auc": 0.9554, "val_rej30": 83.7931, "val_loss": 0.2928}
+{"epoch": 2, "sec": 143.7, "train_acc": 0.8827, "train_auc": 0.9459, "train_rej30": 93.6792, "train_loss": 0.2758, "val_acc": 0.8986, "val_auc": 0.9681, "val_rej30": 405.0, "val_loss": 0.2519}
+{"epoch": 3, "sec": 139.1, "train_acc": 0.8969, "train_auc": 0.9585, "train_rej30": 141.8571, "train_loss": 0.2444, "val_acc": 0.9092, "val_auc": 0.9706, "val_rej30": 347.1429, "val_loss": 0.2144}
+{"epoch": 4, "sec": 142.3, "train_acc": 0.9125, "train_auc": 0.9704, "train_rej30": 254.6154, "train_loss": 0.2104, "val_acc": 0.9164, "val_auc": 0.9739, "val_rej30": 810.0, "val_loss": 0.2021}
+{"epoch": 5, "sec": 143.8, "train_acc": 0.9199, "train_auc": 0.9753, "train_rej30": 342.4138, "train_loss": 0.1935, "val_acc": 0.9186, "val_auc": 0.9742, "val_rej30": 810.0, "val_loss": 0.2009}

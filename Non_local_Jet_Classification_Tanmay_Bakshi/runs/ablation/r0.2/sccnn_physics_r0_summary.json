@@ -1,0 +1,18 @@
+{
+  "tag": "sccnn_physics_r0",
+  "params": 43009,
+  "best_epoch": 5,
+  "best_val": {
+    "acc": 0.9214,
+    "auc": 0.974,
+    "rej30": 345.7143,
+    "loss": 0.1986
+  },
+  "test": {
+    "acc": 0.9201,
+    "auc": 0.9737,
+    "rej30": 290.0,
+    "loss": 0.1998
+  },
+  "n_test": 30000
+}

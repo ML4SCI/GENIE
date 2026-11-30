@@ -1,0 +1,11 @@
+{"config": {"data": "data_simplicial/r0.2", "model": "deepsets", "features": "physics", "ranks": "0,1,2", "epochs": 10, "batch_size": 128, "lr": 0.001, "weight_decay": 0.0001, "hidden": 64, "layers": 3, "K": 3, "overfit": 0, "max_train": 0, "seed": 0, "workers": 0, "out": "runs/smoke"}, "params": 13313}
+{"epoch": 1, "sec": 4.9, "train_acc": 0.8273, "train_auc": 0.8807, "train_rej30": 17.1207, "train_loss": 0.6432, "val_acc": 0.8632, "val_auc": 0.9077, "val_rej30": 18.9844, "val_loss": 0.5308}
+{"epoch": 2, "sec": 5.0, "train_acc": 0.8775, "train_auc": 0.9114, "train_rej30": 19.8998, "train_loss": 0.3719, "val_acc": 0.9, "val_auc": 0.9344, "val_rej30": 25.3125, "val_loss": 0.2918}
+{"epoch": 3, "sec": 5.5, "train_acc": 0.8961, "train_auc": 0.9306, "train_rej30": 26.6935, "train_loss": 0.2874, "val_acc": 0.9036, "val_auc": 0.949, "val_rej30": 50.625, "val_loss": 0.2543}
+{"epoch": 4, "sec": 5.8, "train_acc": 0.8955, "train_auc": 0.9439, "train_rej30": 48.9163, "train_loss": 0.2646, "val_acc": 0.9046, "val_auc": 0.9565, "val_rej30": 105.6522, "val_loss": 0.2454}
+{"epoch": 5, "sec": 5.2, "train_acc": 0.8982, "train_auc": 0.9497, "train_rej30": 63.2484, "train_loss": 0.2556, "val_acc": 0.9026, "val_auc": 0.9582, "val_rej30": 121.5, "val_loss": 0.2497}
+{"epoch": 6, "sec": 5.6, "train_acc": 0.8988, "train_auc": 0.9516, "train_rej30": 76.3846, "train_loss": 0.2516, "val_acc": 0.905, "val_auc": 0.9594, "val_rej30": 127.8947, "val_loss": 0.2398}
+{"epoch": 7, "sec": 5.8, "train_acc": 0.9003, "train_auc": 0.9538, "train_rej30": 80.7317, "train_loss": 0.2471, "val_acc": 0.903, "val_auc": 0.96, "val_rej30": 127.8947, "val_loss": 0.2445}
+{"epoch": 8, "sec": 5.1, "train_acc": 0.9017, "train_auc": 0.9551, "train_rej30": 96.4078, "train_loss": 0.2452, "val_acc": 0.9048, "val_auc": 0.9603, "val_rej30": 135.0, "val_loss": 0.2396}
+{"epoch": 9, "sec": 5.7, "train_acc": 0.9021, "train_auc": 0.9559, "train_rej30": 92.8037, "train_loss": 0.2436, "val_acc": 0.9052, "val_auc": 0.9605, "val_rej30": 127.8947, "val_loss": 0.2389}
+{"epoch": 10, "sec": 5.3, "train_acc": 0.9019, "train_auc": 0.956, "train_rej30": 97.3529, "train_loss": 0.2431, "val_acc": 0.9054, "val_auc": 0.9605, "val_rej30": 127.8947, "val_loss": 0.2389}

@@ -1,0 +1,89 @@
+[sccnn_physics_r012_overfit256] train=256 val=256 signal_frac=0.430 params=257921 device=cpu -> runs/ablation/overfit/sccnn_physics_r012_overfit256.jsonl
+epoch=1 sec=2.3 lr=5.71e-05 train_acc=0.4805 train_auc=0.6771 train_rej30=9.125 train_loss=0.692 val_acc=0.7383 val_auc=0.8521 val_rej30=36.5 val_loss=0.6802
+epoch=2 sec=2.3 lr=0.000107 train_acc=0.5977 train_auc=0.6522 train_rej30=5.4074 train_loss=0.6764 val_acc=0.5703 val_auc=0.9016 val_rej30=36.5 val_loss=0.6629
+epoch=3 sec=2.4 lr=0.000186 train_acc=0.5703 train_auc=0.8254 train_rej30=18.25 train_loss=0.6587 val_acc=0.5703 val_auc=0.9194 val_rej30=29.2 val_loss=0.6441
+epoch=4 sec=2.4 lr=0.000289 train_acc=0.5938 train_auc=0.8819 train_rej30=20.8571 train_loss=0.6301 val_acc=0.7578 val_auc=0.9154 val_rej30=24.3333 val_loss=0.5987
+epoch=5 sec=2.3 lr=0.000409 train_acc=0.8086 train_auc=0.9019 train_rej30=36.5 train_loss=0.5815 val_acc=0.8438 val_auc=0.9178 val_rej30=29.2 val_loss=0.5356
+epoch=6 sec=2.4 lr=0.000536 train_acc=0.7344 train_auc=0.8832 train_rej30=18.25 train_loss=0.5262 val_acc=0.8633 val_auc=0.9243 val_rej30=29.2 val_loss=0.4582
+epoch=7 sec=2.4 lr=0.000662 train_acc=0.8398 train_auc=0.9161 train_rej30=73.0 train_loss=0.4353 val_acc=0.875 val_auc=0.9347 val_rej30=48.6667 val_loss=0.3814
+epoch=8 sec=2.4 lr=0.000778 train_acc=0.8711 train_auc=0.9366 train_rej30=73.0 train_loss=0.3589 val_acc=0.8984 val_auc=0.9559 val_rej30=146.0 val_loss=0.2944
+epoch=9 sec=2.3 lr=0.000876 train_acc=0.8984 train_auc=0.9521 train_rej30=146.0 train_loss=0.2887 val_acc=0.8867 val_auc=0.9695 val_rej30=146.0 val_loss=0.2683
+epoch=10 sec=2.4 lr=0.000948 train_acc=0.8867 train_auc=0.9608 train_rej30=73.0 train_loss=0.2511 val_acc=0.8438 val_auc=0.9793 val_rej30=inf val_loss=0.2844
+epoch=11 sec=2.3 lr=0.00099 train_acc=0.9023 train_auc=0.9764 train_rej30=146.0 train_loss=0.2213 val_acc=0.8984 val_auc=0.9875 val_rej30=inf val_loss=0.2602
+epoch=12 sec=2.4 lr=0.001 train_acc=0.9453 train_auc=0.9848 train_rej30=inf train_loss=0.1714 val_acc=0.9453 val_auc=0.9925 val_rej30=inf val_loss=0.14
+epoch=13 sec=2.4 lr=0.000995 train_acc=0.9492 train_auc=0.9889 train_rej30=inf train_loss=0.1424 val_acc=0.9805 val_auc=0.9998 val_rej30=inf val_loss=0.0919
+epoch=14 sec=2.3 lr=0.000984 train_acc=0.9805 train_auc=0.9993 train_rej30=inf train_loss=0.0953 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0623
+epoch=15 sec=2.4 lr=0.000967 train_acc=0.9727 train_auc=0.9974 train_rej30=inf train_loss=0.0935 val_acc=0.9688 val_auc=1.0 val_rej30=inf val_loss=0.1333
+epoch=16 sec=2.4 lr=0.000944 train_acc=0.9805 train_auc=0.9976 train_rej30=inf train_loss=0.0813 val_acc=0.9336 val_auc=1.0 val_rej30=inf val_loss=0.171
+epoch=17 sec=2.4 lr=0.000916 train_acc=0.9297 train_auc=0.9933 train_rej30=inf train_loss=0.1432 val_acc=0.8828 val_auc=1.0 val_rej30=inf val_loss=0.2316
+epoch=18 sec=2.4 lr=0.000882 train_acc=0.9492 train_auc=0.9929 train_rej30=inf train_loss=0.1115 val_acc=0.9961 val_auc=1.0 val_rej30=inf val_loss=0.0426
+epoch=19 sec=2.4 lr=0.000843 train_acc=0.9961 train_auc=1.0 train_rej30=inf train_loss=0.029 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0151
+epoch=20 sec=2.4 lr=0.000801 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0127 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0075
+epoch=21 sec=2.4 lr=0.000754 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0086 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0073
+epoch=22 sec=2.4 lr=0.000704 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0076 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0119
+epoch=23 sec=2.4 lr=0.000652 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0068 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0072
+epoch=24 sec=2.4 lr=0.000598 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.006 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0078
+epoch=25 sec=2.4 lr=0.000542 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0044 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.002
+epoch=26 sec=2.4 lr=0.000486 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0036 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0023
+epoch=27 sec=2.4 lr=0.00043 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0017 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0019
+epoch=28 sec=2.4 lr=0.000375 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0024 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0018
+epoch=29 sec=2.4 lr=0.000322 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0014 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.001
+epoch=30 sec=2.4 lr=0.000271 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0011 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0013
+epoch=31 sec=2.4 lr=0.000222 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0013 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0012
+epoch=32 sec=2.4 lr=0.000177 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0011 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.001
+epoch=33 sec=2.4 lr=0.000137 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0009 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0009
+epoch=34 sec=2.4 lr=0.0001 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0008 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0008
+epoch=35 sec=2.4 lr=6.93e-05 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0008 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0008
+epoch=36 sec=2.4 lr=4.36e-05 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0008 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0008
+epoch=37 sec=2.4 lr=2.36e-05 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0008 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0008
+epoch=38 sec=2.4 lr=9.61e-06 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0008 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0008
+epoch=39 sec=2.4 lr=1.77e-06 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0008 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0008
+epoch=40 sec=2.4 lr=2.01e-07 train_acc=1.0 train_auc=1.0 train_rej30=inf train_loss=0.0008 val_acc=1.0 val_auc=1.0 val_rej30=inf val_loss=0.0008
+=== radius 0.1 ranks 0
+[sccnn_physics_r0] train=100000 val=10000 signal_frac=0.500 params=43009 device=cpu -> runs/ablation/r0.1/sccnn_physics_r0.jsonl
+epoch=1 sec=16.2 lr=0.000761 train_acc=0.8628 train_auc=0.9204 train_rej30=36.2554 train_loss=0.3479 val_acc=0.9024 val_auc=0.9622 val_rej30=138.2857 val_loss=0.247
+epoch=2 sec=16.4 lr=0.00095 train_acc=0.8987 train_auc=0.9542 train_rej30=90.8364 train_loss=0.2511 val_acc=0.9111 val_auc=0.9686 val_rej30=210.4348 val_loss=0.2196
+epoch=3 sec=16.0 lr=0.000611 train_acc=0.9077 train_auc=0.964 train_rej30=149.1343 train_loss=0.2274 val_acc=0.912 val_auc=0.9724 val_rej30=284.7059 val_loss=0.2121
+epoch=4 sec=16.0 lr=0.000188 train_acc=0.9139 train_auc=0.97 train_rej30=243.7073 train_loss=0.2106 val_acc=0.922 val_auc=0.9735 val_rej30=302.5 val_loss=0.2003
+epoch=5 sec=16.0 lr=4.33e-09 train_acc=0.919 train_auc=0.9729 train_rej30=299.1617 train_loss=0.2008 val_acc=0.9214 val_auc=0.974 val_rej30=345.7143 val_loss=0.1986
+TEST {"acc": 0.9201, "auc": 0.9737, "rej30": 290.0, "loss": 0.1998}
+=== radius 0.1 ranks 0,1
+[sccnn_physics_r01] train=100000 val=10000 signal_frac=0.500 params=150465 device=cpu -> runs/ablation/r0.1/sccnn_physics_r01.jsonl
+epoch=1 sec=67.2 lr=0.000761 train_acc=0.8714 train_auc=0.9281 train_rej30=41.7726 train_loss=0.3266 val_acc=0.9073 val_auc=0.9691 val_rej30=172.8571 val_loss=0.2313
+epoch=2 sec=67.6 lr=0.00095 train_acc=0.9052 train_auc=0.9611 train_rej30=134.6631 train_loss=0.2352 val_acc=0.9209 val_auc=0.9723 val_rej30=230.4762 val_loss=0.2023
+epoch=3 sec=72.4 lr=0.000611 train_acc=0.9146 train_auc=0.9693 train_rej30=215.3448 train_loss=0.2118 val_acc=0.9247 val_auc=0.9767 val_rej30=484.0 val_loss=0.1899
+epoch=4 sec=75.4 lr=0.000188 train_acc=0.9226 train_auc=0.9747 train_rej30=330.8609 train_loss=0.194 val_acc=0.9171 val_auc=0.9773 val_rej30=484.0 val_loss=0.1996
+epoch=5 sec=78.2 lr=4.33e-09 train_acc=0.927 train_auc=0.9781 train_rej30=499.6 train_loss=0.1815 val_acc=0.9232 val_auc=0.9787 val_rej30=440.0 val_loss=0.185
+TEST {"acc": 0.9269, "auc": 0.9779, "rej30": 407.5676, "loss": 0.187}
+=== radius 0.1 ranks 0,1,2
+[sccnn_physics_r012] train=100000 val=10000 signal_frac=0.500 params=257921 device=cpu -> runs/ablation/r0.1/sccnn_physics_r012.jsonl
+epoch=1 sec=232.4 lr=0.000761 train_acc=0.8661 train_auc=0.927 train_rej30=46.6916 train_loss=0.3301 val_acc=0.9097 val_auc=0.9668 val_rej30=201.6667 val_loss=0.2242
+epoch=2 sec=218.1 lr=0.00095 train_acc=0.9041 train_auc=0.9602 train_rej30=116.729 train_loss=0.2376 val_acc=0.9178 val_auc=0.9731 val_rej30=242.0 val_loss=0.2037
+epoch=3 sec=207.0 lr=0.000611 train_acc=0.9145 train_auc=0.9687 train_rej30=210.8017 train_loss=0.2129 val_acc=0.9244 val_auc=0.975 val_rej30=268.8889 val_loss=0.1949
+epoch=4 sec=215.8 lr=0.000188 train_acc=0.9211 train_auc=0.9737 train_rej30=293.8824 train_loss=0.197 val_acc=0.9234 val_auc=0.9772 val_rej30=440.0 val_loss=0.1877
+epoch=5 sec=218.2 lr=4.33e-09 train_acc=0.9269 train_auc=0.9775 train_rej30=378.4848 train_loss=0.1834 val_acc=0.9242 val_auc=0.9778 val_rej30=403.3333 val_loss=0.1841
+TEST {"acc": 0.9272, "auc": 0.9769, "rej30": 367.8049, "loss": 0.1863}
+=== radius 0.2 ranks 0
+[sccnn_physics_r0] train=100000 val=10000 signal_frac=0.500 params=43009 device=cpu -> runs/ablation/r0.2/sccnn_physics_r0.jsonl
+epoch=1 sec=29.7 lr=0.000761 train_acc=0.8628 train_auc=0.9204 train_rej30=36.2554 train_loss=0.3479 val_acc=0.9024 val_auc=0.9622 val_rej30=138.2857 val_loss=0.247
+epoch=2 sec=29.0 lr=0.00095 train_acc=0.8987 train_auc=0.9542 train_rej30=90.8364 train_loss=0.2511 val_acc=0.9111 val_auc=0.9686 val_rej30=210.4348 val_loss=0.2196
+epoch=3 sec=31.3 lr=0.000611 train_acc=0.9077 train_auc=0.964 train_rej30=149.1343 train_loss=0.2274 val_acc=0.912 val_auc=0.9724 val_rej30=284.7059 val_loss=0.2121
+epoch=4 sec=30.2 lr=0.000188 train_acc=0.9139 train_auc=0.97 train_rej30=243.7073 train_loss=0.2106 val_acc=0.922 val_auc=0.9735 val_rej30=302.5 val_loss=0.2003
+epoch=5 sec=32.8 lr=4.33e-09 train_acc=0.919 train_auc=0.9729 train_rej30=299.1617 train_loss=0.2008 val_acc=0.9214 val_auc=0.974 val_rej30=345.7143 val_loss=0.1986
+TEST {"acc": 0.9201, "auc": 0.9737, "rej30": 290.0, "loss": 0.1998}
+=== radius 0.2 ranks 0,1
+[sccnn_physics_r01] train=100000 val=10000 signal_frac=0.500 params=150465 device=cpu -> runs/ablation/r0.2/sccnn_physics_r01.jsonl
+epoch=1 sec=163.5 lr=0.000761 train_acc=0.8749 train_auc=0.9356 train_rej30=64.5478 train_loss=0.3162 val_acc=0.9209 val_auc=0.9752 val_rej30=537.7778 val_loss=0.1953
+epoch=2 sec=172.2 lr=0.00095 train_acc=0.911 train_auc=0.9674 train_rej30=199.0438 train_loss=0.22 val_acc=0.8985 val_auc=0.9758 val_rej30=537.7778 val_loss=0.2417
+epoch=3 sec=177.4 lr=0.000611 train_acc=0.9211 train_auc=0.9749 train_rej30=351.831 train_loss=0.1943 val_acc=0.9271 val_auc=0.9798 val_rej30=1210.0 val_loss=0.1786
+epoch=4 sec=176.6 lr=0.000188 train_acc=0.9275 train_auc=0.9788 train_rej30=471.3208 train_loss=0.1794 val_acc=0.9257 val_auc=0.9809 val_rej30=1210.0 val_loss=0.1843
+epoch=5 sec=179.4 lr=4.33e-09 train_acc=0.9328 train_auc=0.9814 train_rej30=594.7619 train_loss=0.1685 val_acc=0.9289 val_auc=0.9816 val_rej30=1210.0 val_loss=0.1735
+TEST {"acc": 0.9314, "auc": 0.9808, "rej30": 520.0, "loss": 0.1737}
+=== radius 0.2 ranks 0,1,2
+[sccnn_physics_r012] train=100000 val=10000 signal_frac=0.500 params=257921 device=cpu -> runs/ablation/r0.2/sccnn_physics_r012.jsonl
+epoch=1 sec=791.2 lr=0.000761 train_acc=0.8769 train_auc=0.9392 train_rej30=83.6851 train_loss=0.3092 val_acc=0.8405 val_auc=0.9709 val_rej30=220.0 val_loss=0.382
+epoch=2 sec=802.4 lr=0.00095 train_acc=0.909 train_auc=0.967 train_rej30=191.4176 train_loss=0.2223 val_acc=0.9207 val_auc=0.9789 val_rej30=806.6667 val_loss=0.1883
+epoch=3 sec=822.5 lr=0.000611 train_acc=0.9199 train_auc=0.9739 train_rej30=344.5517 train_loss=0.1981 val_acc=0.9126 val_auc=0.9791 val_rej30=691.4286 val_loss=0.2219
+epoch=4 sec=810.2 lr=0.000188 train_acc=0.9269 train_auc=0.978 train_rej30=446.0714 train_loss=0.1826 val_acc=0.9265 val_auc=0.9801 val_rej30=691.4286 val_loss=0.177
+epoch=5 sec=800.6 lr=4.33e-09 train_acc=0.9316 train_auc=0.9808 train_rej30=616.7901 train_loss=0.171 val_acc=0.9305 val_auc=0.981 val_rej30=968.0 val_loss=0.1713
+TEST {"acc": 0.9318, "auc": 0.9801, "rej30": 538.5714, "loss": 0.1748}

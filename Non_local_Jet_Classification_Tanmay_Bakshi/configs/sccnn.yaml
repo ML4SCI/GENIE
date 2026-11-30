@@ -1,0 +1,16 @@
+# Phase 2/3 default run: SCCNN on nodes+edges+triangles, physics features.
+data: data_simplicial/r0.2
+model: sccnn
+features: physics
+ranks: "0,1,2"
+hidden: 64
+layers: 3
+K: 2
+dropout: 0.1
+epochs: 20
+patience: 5
+batch-size: 128
+lr: 0.001
+weight-decay: 0.0001
+workers: 4
+out: runs/sccnn

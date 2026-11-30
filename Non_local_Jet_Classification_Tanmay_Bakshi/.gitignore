@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Data (tens of GB; regenerate with the scripts in README)
+downloads/
+data_simplicial/
+data_full/
+data_atlas/
+scnn/bounds_and_laps/*.npz
+scnn/bounds_and_laps/*.pt
+
+# Run artefacts: keep logs/summaries, drop checkpoints
+runs/**/*.pt
+
+# LaTeX build files (keep report.tex, report.pdf, figures)
+report/*.aux
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz

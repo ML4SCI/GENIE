@@ -1,0 +1,35 @@
+waiting for fetch_atlas.py to finish...
+preprocessing done
+train {"radius": 0.1, "max_constituents": 64, "prune_delta": 0.5, "n_jets": 100000, "mean_nodes": 49.04905, "mean_edges": 166.36651, "mean_faces": 768.72857, "signal_fraction": 0.5, "seconds": 62.7, "
+val {"radius": 0.1, "max_constituents": 64, "prune_delta": 0.5, "n_jets": 10000, "mean_nodes": 49.4007, "mean_edges": 166.2974, "mean_faces": 762.635, "signal_fraction": 0.5, "seconds": 7.8, "source":
+test {"radius": 0.1, "max_constituents": 64, "prune_delta": 0.5, "n_jets": 30000, "mean_nodes": 48.907666666666664, "mean_edges": 165.3686, "mean_faces": 760.6414, "signal_fraction": 0.5, "seconds": 1
+train {"radius": 0.1, "max_constituents": 64, "prune_delta": 1.0, "n_jets": 100000, "mean_nodes": 49.04905, "mean_edges": 119.07069, "mean_faces": 511.37399, "signal_fraction": 0.5, "seconds": 60.1, "
+val {"radius": 0.1, "max_constituents": 64, "prune_delta": 1.0, "n_jets": 10000, "mean_nodes": 49.4007, "mean_edges": 118.3607, "mean_faces": 499.9311, "signal_fraction": 0.5, "seconds": 7.2, "source"
+test {"radius": 0.1, "max_constituents": 64, "prune_delta": 1.0, "n_jets": 30000, "mean_nodes": 48.907666666666664, "mean_edges": 118.64546666666666, "mean_faces": 506.3500666666667, "signal_fraction"
+train {"radius": 0.1, "max_constituents": 64, "prune_delta": 2.0, "n_jets": 100000, "mean_nodes": 49.04905, "mean_edges": 42.91535, "mean_faces": 141.2656, "signal_fraction": 0.5, "seconds": 54.9, "so
+val {"radius": 0.1, "max_constituents": 64, "prune_delta": 2.0, "n_jets": 10000, "mean_nodes": 49.4007, "mean_edges": 42.7745, "mean_faces": 139.696, "signal_fraction": 0.5, "seconds": 6.9, "source": 
+test {"radius": 0.1, "max_constituents": 64, "prune_delta": 2.0, "n_jets": 30000, "mean_nodes": 48.907666666666664, "mean_edges": 42.7989, "mean_faces": 141.0344, "signal_fraction": 0.5, "seconds": 16
+train {"radius": 0.1, "max_constituents": 64, "prune_delta": null, "n_jets": 100000, "mean_nodes": 49.04905, "mean_edges": 317.51828, "mean_faces": 1782.51547, "signal_fraction": 0.5, "seconds": 65.0,
+val {"radius": 0.1, "max_constituents": 64, "prune_delta": null, "n_jets": 10000, "mean_nodes": 49.4007, "mean_edges": 320.465, "mean_faces": 1796.9546, "signal_fraction": 0.5, "seconds": 4.3, "source
+test {"radius": 0.1, "max_constituents": 64, "prune_delta": null, "n_jets": 30000, "mean_nodes": 48.907666666666664, "mean_edges": 317.61893333333336, "mean_faces": 1786.3616666666667, "signal_fractio
+=== A_edges_none (data data_atlas/pt1100-1350_r0.1_none, ranks 0,1)
+[sccnn_physics_r01] train=100000 val=10000 signal_frac=0.500 params=150465 device=cpu -> runs/atlas_ablation/A_edges_none/sccnn_physics_r01.jsonl
+epoch=1 sec=354.9 lr=0.000761 train_acc=0.776 train_auc=0.865 train_rej30=59.1716 train_loss=0.4575 val_acc=0.821 val_auc=0.9249 val_rej30=185.1852 val_loss=0.3951
+epoch=2 sec=208.6 lr=0.00095 train_acc=0.8455 train_auc=0.9237 train_rej30=160.2564 train_loss=0.3524 val_acc=0.8701 val_auc=0.9437 val_rej30=250.0 val_loss=0.3062
+epoch=3 sec=203.2 lr=0.000611 train_acc=0.8629 train_auc=0.9381 train_rej30=241.5459 train_loss=0.3178 val_acc=0.8672 val_auc=0.9439 val_rej30=238.0952 val_loss=0.31
+epoch=4 sec=203.4 lr=0.000188 train_acc=0.8725 train_auc=0.9456 train_rej30=331.1258 train_loss=0.2982 val_acc=0.8717 val_auc=0.9468 val_rej30=277.7778 val_loss=0.3038
+epoch=5 sec=204.2 lr=4.33e-09 train_acc=0.8784 train_auc=0.9503 train_rej30=396.8254 train_loss=0.2853 val_acc=0.8768 val_auc=0.9485 val_rej30=294.1176 val_loss=0.2928
+TEST {"acc": 0.8778, "auc": 0.9519, "rej30": 394.7368, "loss": 0.2836}
+=== C_tri_d0.5 (data data_atlas/pt1100-1350_r0.1_d0.5, ranks 0,1,2)
+[sccnn_physics_r012] train=100000 val=10000 signal_frac=0.500 params=257921 device=cpu -> runs/atlas_ablation/C_tri_d0.5/sccnn_physics_r012.jsonl
+epoch=1 sec=615.6 lr=0.000761 train_acc=0.7941 train_auc=0.8765 train_rej30=67.2043 train_loss=0.4409 val_acc=0.8581 val_auc=0.9309 val_rej30=200.0 val_loss=0.3366
+epoch=2 sec=621.3 lr=0.00095 train_acc=0.8466 train_auc=0.9245 train_rej30=159.7444 train_loss=0.35 val_acc=0.863 val_auc=0.9409 val_rej30=178.5714 val_loss=0.3248
+epoch=3 sec=622.5 lr=0.000611 train_acc=0.8604 train_auc=0.9359 train_rej30=227.2727 train_loss=0.3231 val_acc=0.8536 val_auc=0.9411 val_rej30=178.5714 val_loss=0.3358
+epoch=4 sec=616.8 lr=0.000188 train_acc=0.868 train_auc=0.9423 train_rej30=268.8172 train_loss=0.3069 val_acc=0.8784 val_auc=0.9463 val_rej30=250.0 val_loss=0.2964
+epoch=5 sec=606.1 lr=4.33e-09 train_acc=0.8748 train_auc=0.9471 train_rej30=364.9635 train_loss=0.2938 val_acc=0.8767 val_auc=0.9471 val_rej30=263.1579 val_loss=0.294
+TEST {"acc": 0.8739, "auc": 0.9485, "rej30": 405.4054, "loss": 0.2909}
+=== D_tri_d1.0 (data data_atlas/pt1100-1350_r0.1_d1.0, ranks 0,1,2)
+[sccnn_physics_r012] train=100000 val=10000 signal_frac=0.500 params=257921 device=cpu -> runs/atlas_ablation/D_tri_d1.0/sccnn_physics_r012.jsonl
+epoch=1 sec=432.6 lr=0.000761 train_acc=0.7928 train_auc=0.8742 train_rej30=68.306 train_loss=0.4446 val_acc=0.8488 val_auc=0.9284 val_rej30=128.2051 val_loss=0.3488
+epoch=2 sec=408.7 lr=0.00095 train_acc=0.8467 train_auc=0.9243 train_rej30=153.3742 train_loss=0.3503 val_acc=0.8526 val_auc=0.9377 val_rej30=172.4138 val_loss=0.3367
+epoch=3 sec=415.4 lr=0.000611 train_acc=0.8569 train_auc=0.9337 train_rej30=218.3406 train_loss=0.3284 val_acc=0.8718 val_auc=0.942 val_rej30=263.1579 val_loss=0.3077

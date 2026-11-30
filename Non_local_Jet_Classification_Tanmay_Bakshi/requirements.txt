@@ -1,0 +1,12 @@
+# Tested with Python 3.12
+torch>=2.4
+numpy>=1.26,<2
+scipy>=1.14
+h5py>=3.10
+awkward>=2.6
+pandas
+pyarrow
+tables          # pandas.read_hdf (original dataset conversion)
+matplotlib>=3.9
+pyyaml
+gudhi>=3.10     # only for the Rips cross-check in tests and the original pipeline

@@ -1,0 +1,11 @@
+{
+  "tag": "sccnn_physics_r012_overfit256",
+  "params": 257921,
+  "best_epoch": 14,
+  "best_val": {
+    "acc": 1.0,
+    "auc": 1.0,
+    "rej30": Infinity,
+    "loss": 0.0623
+  }
+}
