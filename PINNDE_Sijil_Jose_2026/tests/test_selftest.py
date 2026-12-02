@@ -28,6 +28,7 @@ Each test exists because something failed in a way that cost a real run:
 import math
 import sys
 import tempfile
+from pathlib import Path
 
 import torch
 
@@ -265,10 +266,11 @@ def t_write_hdf5_roundtrip():
     sh = torch.rand(5, 6480) * 100.0
     sh[:, :100] = 0.0
     sh[:, 100:110] = 1e-5            # below the 15.15 keV readout
-    with tempfile.NamedTemporaryFile(suffix=".hdf5") as f:
-        out = export.write_hdf5(f.name, sh, torch.full((5, 1), 1e4), stats, threshold_kev=15.15)
+    with tempfile.TemporaryDirectory() as tmpdir:
+        output_path = Path(tmpdir) / "showers.hdf5"
+        out = export.write_hdf5(output_path, sh, torch.full((5, 1), 1e4), stats, threshold_kev=15.15)
         assert (out[:, 100:110] == 0).all(), "sub-threshold voxels were not zeroed"
-        with h5py.File(f.name, "r") as h:
+        with h5py.File(output_path, "r") as h:
             assert h["showers"].shape == (5, 6480)
             assert h["incident_energies"].shape == (5, 1)
             assert (h["showers"][:] >= 0).all()
