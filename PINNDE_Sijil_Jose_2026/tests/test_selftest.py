@@ -34,6 +34,7 @@ import torch
 from calods2.data import export
 import calods2.data.dataset as gendata
 from calods2.data import layerdata
+from calods2.metrics import quick_metrics, sweep
 from calods2.models import velocity_net
 
 PASS, FAIL = [], []
@@ -317,6 +318,78 @@ def t_cond_variants_agree_in_shape():
             out = velocity_net.sample(m, e, n_steps=3, device="cpu",
                                       readout="raw" if not hit else "denoise")
             assert out.shape == (3, 48) and torch.isfinite(out).all()
+
+
+# ----------------------------------------------------------------- metrics
+def _metric_showers(log_values):
+    sh = torch.zeros(len(log_values), 6480)
+    sh[:, 0] = quick_metrics.THRESHOLD_MEV_DEFAULT * torch.expm1(torch.tensor(log_values))
+    return sh
+
+
+def t_nn_distance_excludes_self_match():
+    """Real-to-real baseline must omit each query's own source row while
+    generated queries still measure distance against every row in the pool."""
+    real = _metric_showers([1.0, 2.0, 3.0, 4.0])
+    generated = _metric_showers([1.5, 2.5, 3.5, 4.5])
+    energies = torch.full((4, 1), 1000.0)
+    pool = quick_metrics.log_space(real, quick_metrics.THRESHOLD_MEV_DEFAULT)
+
+    idx = torch.tensor([2, 0, 3, 1])
+    sampled = real[idx]
+    nn_real_idx = quick_metrics.nn_distance(
+        quick_metrics.log_space(sampled, quick_metrics.THRESHOLD_MEV_DEFAULT),
+        pool,
+        exclude_idx=idx,
+    )
+    assert math.isclose(nn_real_idx, 1.0, rel_tol=1e-5), nn_real_idx
+
+    res = sweep.evaluate(generated, energies, sampled, energies, pool, "cpu")
+    assert math.isclose(res["nn_ratio"], 0.5, rel_tol=1e-3), res["nn_ratio"]
+
+    # Generated shower matching a real shower exactly must still report 0.00.
+    nn_gen_exact = quick_metrics.nn_distance(
+        quick_metrics.log_space(real[:1], quick_metrics.THRESHOLD_MEV_DEFAULT),
+        pool,
+    )
+    assert math.isclose(nn_gen_exact, 0.0, abs_tol=1e-6), nn_gen_exact
+
+    # On realistic 6480-D float32 tensors where cdist's mm path can be noisy,
+    # exclude_idx and exclude_self=True must both omit self-matches accurately.
+    torch.manual_seed(0)
+    dense = torch.rand(64, 6480) * 10.0
+    sub_idx = torch.arange(16)
+    d_idx = quick_metrics.nn_distance(dense[sub_idx], dense, exclude_idx=sub_idx)
+    d_self = quick_metrics.nn_distance(dense[sub_idx], dense, exclude_self=True)
+    assert d_idx > 1.0 and math.isclose(d_idx, d_self, rel_tol=1e-5), (d_idx, d_self)
+
+
+def t_nn_distance_preserves_distinct_duplicates_and_handles_singleton():
+    """Two distinct rows with identical showers yield 0.00 without ZeroDivisionError,
+    and a singleton pool yields NaN baseline / None ratio instead of inf."""
+    dup = _metric_showers([1.0, 1.0, 3.0, 4.0])
+    generated = _metric_showers([1.5, 2.5, 3.5, 4.5])
+    energies = torch.full((4, 1), 1000.0)
+    pool_dup = quick_metrics.log_space(dup, quick_metrics.THRESHOLD_MEV_DEFAULT)
+
+    idx = torch.tensor([0, 1])
+    nn_dup = quick_metrics.nn_distance(
+        quick_metrics.log_space(dup[idx], quick_metrics.THRESHOLD_MEV_DEFAULT),
+        pool_dup,
+        exclude_idx=idx,
+    )
+    assert math.isclose(nn_dup, 0.0, abs_tol=1e-6), nn_dup
+
+    res_dup = sweep.evaluate(generated, energies, dup[idx], energies[:2], pool_dup, "cpu", real_idx=idx)
+    assert res_dup["nn_ratio"] is None, res_dup["nn_ratio"]
+    assert res_dup["_real"]["nn_ratio"] is None, res_dup["_real"]["nn_ratio"]
+
+    single = _metric_showers([1.0])
+    pool_single = quick_metrics.log_space(single, quick_metrics.THRESHOLD_MEV_DEFAULT)
+    nn_single = quick_metrics.nn_distance(pool_single, pool_single, exclude_idx=torch.tensor([0]))
+    assert math.isnan(nn_single), nn_single
+    res_single = sweep.evaluate(generated[:1], energies[:1], single, energies[:1], pool_single, "cpu")
+    assert res_single["nn_ratio"] is None, res_single["nn_ratio"]
 
 
 def main():
