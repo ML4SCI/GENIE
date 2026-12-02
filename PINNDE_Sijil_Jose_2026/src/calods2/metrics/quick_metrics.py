@@ -25,6 +25,7 @@ Usage:
 """
 
 import argparse
+import math
 
 import h5py
 import torch
@@ -32,12 +33,13 @@ import torch
 THRESHOLD_MEV_DEFAULT = 0.01515
 
 
-def load_real(data_path, n, device):
+def load_real(data_path, n, device, return_idx=False):
     data = torch.load(data_path, map_location="cpu")
     sh = data["showers"].float().reshape(-1, 6480)
     e = data["energies"].float().reshape(-1, 1)
     idx = torch.randperm(sh.shape[0])[:n]
-    return sh[idx].to(device), e[idx].to(device), sh, e
+    out = (sh[idx].to(device), e[idx].to(device), sh, e)
+    return (*out, idx.to(device)) if return_idx else out
 
 
 def profiles(sh, einc, Nz=45, Nphi=16, Nr=9):
@@ -50,13 +52,51 @@ def rel_l1(a, b):
 
 
 @torch.no_grad()
-def nn_distance(x, ref, chunk=4096):
-    """Mean distance from each row of x to its nearest row of ref, in log space."""
+def nn_distance(x, ref, chunk=4096, exclude_idx=None, exclude_self=False):
+    """Mean distance from each row of x to its nearest row of ref, in log space.
+
+    When exclude_idx is given, exclude_idx[i] names the source row of x[i] in
+    ref and that single position is masked so self-matches are omitted while
+    distinct duplicate rows still contribute. When exclude_idx is None and
+    exclude_self is True, at most one exact tensor-equal row in ref is masked
+    per query row.
+    """
+    if x.shape[0] == 0 or ref.shape[0] == 0:
+        return float("nan")
+
     best = torch.full((x.shape[0],), float("inf"), device=x.device)
+    if exclude_idx is not None:
+        exclude_idx = exclude_idx.to(device=x.device, dtype=torch.long)
+    elif exclude_self:
+        excluded = torch.zeros(x.shape[0], dtype=torch.bool, device=x.device)
+        sig_x = torch.stack([x.sum(dim=1), (x * x).sum(dim=1)], dim=1)
+
     for s in range(0, ref.shape[0], chunk):
-        d = torch.cdist(x, ref[s:s + chunk].to(x.device)).min(dim=1).values
-        best = torch.minimum(best, d)
-    return best.mean().item()
+        ref_c = ref[s:s + chunk].to(x.device)
+        d = torch.cdist(x, ref_c)
+        if exclude_idx is not None:
+            local = exclude_idx - s
+            in_chunk = (local >= 0) & (local < ref_c.shape[0])
+            if in_chunk.any():
+                rows = torch.nonzero(in_chunk, as_tuple=True)[0]
+                d[rows, local[rows]] = float("inf")
+        elif exclude_self and not excluded.all():
+            sig_r = torch.stack([ref_c.sum(dim=1), (ref_c * ref_c).sum(dim=1)], dim=1)
+            cand = (
+                ((sig_x[:, 0:1] - sig_r[:, 0:1].T).abs() <= 1e-5 * sig_x[:, 0:1].abs() + 1e-6)
+                & ((sig_x[:, 1:2] - sig_r[:, 1:2].T).abs() <= 1e-5 * sig_x[:, 1:2].abs() + 1e-6)
+                & (~excluded[:, None])
+            )
+            for row in torch.nonzero(cand.any(dim=1), as_tuple=True)[0].tolist():
+                for col in torch.nonzero(cand[row], as_tuple=True)[0].tolist():
+                    if torch.equal(x[row], ref_c[col]):
+                        d[row, col] = float("inf")
+                        excluded[row] = True
+                        break
+        best = torch.minimum(best, d.min(dim=1).values)
+
+    valid = torch.isfinite(best)
+    return best[valid].mean().item() if valid.any() else float("nan")
 
 
 def log_space(sh, thr):
@@ -64,7 +104,7 @@ def log_space(sh, thr):
 
 
 def report(gen_sh, gen_e, real_sh, real_e, real_pool, thr, device,
-           paired_true=None):
+           paired_true=None, real_idx=None):
     rows = []
     qs = torch.tensor([0.05, 0.5, 0.95], device=device)
     for tag, sh, e in (("generated", gen_sh, gen_e), ("real", real_sh, real_e)):
@@ -123,8 +163,15 @@ def report(gen_sh, gen_e, real_sh, real_e, real_pool, thr, device,
     pool = log_space(real_pool[:30000], thr).to(device)
     g_l = log_space(gen_sh, thr)
     r_l = log_space(real_sh, thr)
-    print(f"\nNN distance to real showers (log space):  generated {nn_distance(g_l, pool):.2f}"
-          f"   real-to-real {nn_distance(r_l, pool):.2f}")
+    nn_g = nn_distance(g_l, pool)
+    nn_r = (
+        nn_distance(r_l, pool, exclude_idx=real_idx)
+        if real_idx is not None
+        else nn_distance(r_l, pool, exclude_self=True)
+    )
+    nn_r_str = f"{nn_r:.2f}" if math.isfinite(nn_r) else "n/a (insufficient reference showers)"
+    print(f"\nNN distance to real showers (log space):  generated {nn_g:.2f}"
+          f"   real-to-real {nn_r_str}")
     print("  (much smaller than real-to-real => memorizing; much larger => off-manifold)")
 
     if paired_true is not None:
@@ -195,7 +242,7 @@ def main():
         gen_e = torch.tensor(f["incident_energies"][:args.n]).float().reshape(-1, 1).to(device)
     print(f"{args.gen}: {gen_sh.shape[0]} showers, {gen_sh.shape[1]} voxels (MeV)")
 
-    real_sh, real_e, pool, _ = load_real(args.data, args.n, device)
+    real_sh, real_e, pool, _, real_idx = load_real(args.data, args.n, device, return_idx=True)
 
     paired_true = None
     if args.paired:
@@ -207,7 +254,7 @@ def main():
                              "the data file row for row; the files are not paired")
         paired_true = pt.float().to(device)
 
-    report(gen_sh, gen_e, real_sh, real_e, pool, thr, device, paired_true)
+    report(gen_sh, gen_e, real_sh, real_e, pool, thr, device, paired_true, real_idx=real_idx)
 
 
 if __name__ == "__main__":

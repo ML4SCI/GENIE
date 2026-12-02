@@ -26,6 +26,7 @@ defect the classifier keys on and which aggregate metrics cannot see).
 import argparse
 import csv
 import itertools
+import math
 import os
 import time
 
@@ -61,7 +62,7 @@ def parse_grid(spec):
 
 
 @torch.no_grad()
-def evaluate(sh_mev, eg_mev, real_sh, real_e, pool, device):
+def evaluate(sh_mev, eg_mev, real_sh, real_e, pool, device, real_idx=None):
     """Compact metric set; same definitions as quick_metrics."""
     r = sh_mev.sum(1) / eg_mev.reshape(-1)
     rr = real_sh.sum(1) / real_e.reshape(-1)
@@ -73,7 +74,12 @@ def evaluate(sh_mev, eg_mev, real_sh, real_e, pool, device):
     g_l = quick_metrics.log_space(sh_mev, THR)
     r_l = quick_metrics.log_space(real_sh, THR)
     nn_g = quick_metrics.nn_distance(g_l, pool)
-    nn_r = quick_metrics.nn_distance(r_l, pool)
+    nn_r = (
+        quick_metrics.nn_distance(r_l, pool, exclude_idx=real_idx)
+        if real_idx is not None
+        else quick_metrics.nn_distance(r_l, pool, exclude_self=True)
+    )
+    nn_ratio = round(nn_g / nn_r, 3) if (math.isfinite(nn_r) and nn_r > 0) else None
     sub = (lambda t: t[torch.randperm(t.numel(), device=device)[:1 << 22]]) if nz.numel() > (1 << 22) else (lambda t: t)
     q = torch.quantile(sub(nz), qs).tolist()
     qr = torch.quantile(sub(nzr), qs).tolist()
@@ -86,12 +92,13 @@ def evaluate(sh_mev, eg_mev, real_sh, real_e, pool, device):
         "vox50": round(q[1], 2),
         "long_err": round(quick_metrics.rel_l1(lg, lr_), 4),
         "rad_err": round(quick_metrics.rel_l1(rg, rr_), 4),
-        "nn_ratio": round(nn_g / nn_r, 3),
+        "nn_ratio": nn_ratio,
         "_real": {"ratio": round(rr.mean().item(), 4), "ratio_sd": round(rr.std().item(), 4),
                   "hits": round((real_sh > THR).float().sum(1).mean().item()),
                   "dim_frac": round((nzr < 1.0).float().mean().item(), 4),
                   "vox5": round(qr[0], 3), "vox50": round(qr[1], 2),
-                  "long_err": 0.0, "rad_err": 0.0, "nn_ratio": 1.0},
+                  "long_err": 0.0, "rad_err": 0.0,
+                  "nn_ratio": 1.0 if nn_ratio is not None else None},
     }
 
 
@@ -127,6 +134,7 @@ def main():
     del data
     idx = torch.randperm(sh_all.shape[0])[:args.n_real]
     real_sh, real_e = sh_all[idx].to(device), e_all_mev[idx].to(device)
+    real_idx = idx.to(device)
     pool = quick_metrics.log_space(sh_all[:30000], THR).to(device)
 
     train_grid = parse_grid(args.train)
@@ -180,7 +188,7 @@ def main():
             sh, diag = export.physical_showers_mev(x0_std, eg_all[sidx], stats, report=False)
             sh = sh.reshape(sh.shape[0], -1).to(device)      # (N, Nz, Nphi, Nr) -> (N, 6480)
             sh = torch.where(sh < THR, torch.zeros_like(sh), sh)
-            m = evaluate(sh, (eg_all[sidx] * 1000.0).to(device), real_sh, real_e, pool, device)
+            m = evaluate(sh, (eg_all[sidx] * 1000.0).to(device), real_sh, real_e, pool, device, real_idx=real_idx)
             real = m.pop("_real")
             m["diverged"] = diag["showers_affected"]
             rows.append({"config": tag, **m})
@@ -191,15 +199,28 @@ def main():
         torch.cuda.empty_cache()
 
     # ---- table ----
-    rows.sort(key=lambda r: abs(r.get(args.sort, 0) - real.get(args.sort, 0))
-              if args.sort in real else r.get(args.sort, 0))
+    def _sort_key(row):
+        val = row.get(args.sort)
+        if val is None or (isinstance(val, float) and math.isnan(val)):
+            return (1, 0.0)
+        ref_val = real.get(args.sort)
+        if args.sort in real and ref_val is not None and not (isinstance(ref_val, float) and math.isnan(ref_val)):
+            return (0, abs(val - ref_val))
+        return (0, val)
+
+    def _fmt(val):
+        if val is None or (isinstance(val, float) and math.isnan(val)):
+            return "n/a"
+        return str(val)
+
+    rows.sort(key=_sort_key)
     cols = ["config", "ratio", "ratio_sd", "hits", "dim_frac", "vox5", "vox50",
             "long_err", "rad_err", "nn_ratio", "diverged"]
     print("\n\n| " + " | ".join(cols) + " |")
     print("|" + "|".join("---" for _ in cols) + "|")
     for r in rows:
-        print("| " + " | ".join(str(r.get(c, "")) for c in cols) + " |")
-    print("| **real** | " + " | ".join(str(real.get(c, "-")) for c in cols[1:]) + " |")
+        print("| " + " | ".join(_fmt(r.get(c, "")) for c in cols) + " |")
+    print("| **real** | " + " | ".join(_fmt(real.get(c, "-")) for c in cols[1:]) + " |")
     print(f"\n(sorted by closeness to real on '{args.sort}')")
 
     csv_path = os.path.join(args.out_dir, "sweep_results.csv")
@@ -208,7 +229,7 @@ def main():
         if f.tell() == 0:
             w.writeheader()
         for r in rows:
-            w.writerow({c: r.get(c, "") for c in cols})
+            w.writerow({c: ("" if r.get(c) is None else r.get(c)) for c in cols})
     print(f"appended {len(rows)} rows to {csv_path}")
 
 
