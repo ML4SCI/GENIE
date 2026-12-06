@@ -93,7 +93,10 @@ def load_dataset2(data_path="data/Dataset2.pt", n=None, device="cpu",
 
     log_e = torch.log10(energy_gev + EPS)
     log_e_mean = log_e.mean().item()
-    log_e_std = log_e.std().item()
+    # A singleton has no sample variance, and constant energies need a nonzero scale.
+    log_e_std = log_e.std().item() if log_e.numel() > 1 else 0.0
+    if log_e_std == 0.0:
+        log_e_std = 1.0
     e_cond = (log_e - log_e_mean) / log_e_std
 
     stats = {"log_e_mean": log_e_mean, "log_e_std": log_e_std,
