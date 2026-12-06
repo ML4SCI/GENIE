@@ -46,8 +46,15 @@ def main():
     args = p.parse_args()
 
     with h5py.File(args.infile, 'r') as f:
-        einc = f['incident_energies'][:]
-        showers = f['showers'][:]
+        energies_ds = f['incident_energies']
+        showers_ds = f['showers']
+        if energies_ds.shape[0] != showers_ds.shape[0]:
+            p.error(
+                "Input datasets have different event counts: "
+                f"incident_energies has {energies_ds.shape[0]}, showers has {showers_ds.shape[0]}."
+            )
+        einc = energies_ds[:]
+        showers = showers_ds[:]
 
     n_total = einc.shape[0]
     print(f'Input: {n_total} events, showers shape {showers.shape}')
