@@ -43,6 +43,20 @@ def _sigmoid_inv(y):
     return ((p - ALPHA) / (1.0 - 2.0 * ALPHA)).clamp(0.0, 1.0)
 
 
+def _reshape_incident_energies(einc_mev, n_events):
+    """Validate one incident energy per event and reshape to ``(n_events, 1)``."""
+    if (
+        einc_mev.ndim > 2
+        or (einc_mev.ndim == 2 and einc_mev.shape[1] != 1)
+        or einc_mev.numel() != n_events
+    ):
+        raise ValueError(
+            f"Expected {n_events} incident energies (shape ({n_events},) or "
+            f"({n_events}, 1)), got shape {tuple(einc_mev.shape)}."
+        )
+    return einc_mev.reshape(n_events, 1).double()
+
+
 def encode(showers_mev, einc_mev, f_scale=None, stats=None):
     """
     (N, 45, 16, 9) MeV + (N, 1) MeV  ->  (u_std, w_std, stats)
@@ -53,7 +67,7 @@ def encode(showers_mev, einc_mev, f_scale=None, stats=None):
     w          = E_voxel / E_layer, i.e. each layer sums to 1
     """
     sh = showers_mev.reshape(showers_mev.shape[0], 45, -1).double()
-    e = einc_mev.reshape(-1, 1).double()
+    e = _reshape_incident_energies(einc_mev, showers_mev.shape[0])
     layer_e = sh.sum(-1)                                   # (N, 45)
     tot = layer_e.sum(-1, keepdim=True)                    # (N, 1)
 
@@ -84,9 +98,14 @@ def encode(showers_mev, einc_mev, f_scale=None, stats=None):
 
 def decode(u_std, w_std, einc_mev, stats):
     """Exact inverse of encode(): (u, w) -> showers in MeV."""
+    if u_std.shape[0] != w_std.shape[0]:
+        raise ValueError(
+            f"Mismatched event counts between u_std ({u_std.shape[0]}) and "
+            f"w_std ({w_std.shape[0]})."
+        )
     u = _sigmoid_inv(u_std.double() * stats["u_std"].double() + stats["u_mean"].double())
     w = _sigmoid_inv(w_std.double() * stats["w_std"] + stats["w_mean"])
-    e = einc_mev.reshape(-1, 1).double()
+    e = _reshape_incident_energies(einc_mev, u_std.shape[0])
 
     tot = u[:, :1] * stats["f_scale"] * e
     layer_e, remaining = [], tot.clone()
