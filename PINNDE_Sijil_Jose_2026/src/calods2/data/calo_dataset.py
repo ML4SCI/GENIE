@@ -82,9 +82,20 @@ def make_loaders(showers, energies, batch_size=None, train_frac=0.9, seed=42,
     if batch_size is None:
         batch_size = int(os.environ.get("CALO_BATCH_SIZE", 4096))
     ds = CaloDataset(showers, energies)
+    if not 0.0 < train_frac < 1.0:
+        raise ValueError(
+            f"train_frac must be strictly between 0 and 1, got {train_frac}"
+        )
     n_train = int(train_frac * len(ds))
+    n_val = len(ds) - n_train
+    if n_train <= 0 or n_val <= 0:
+        raise ValueError(
+            f"train and validation splits must both be non-empty "
+            f"(got n_train={n_train}, n_val={n_val} for {len(ds)} events "
+            f"and train_frac={train_frac})"
+        )
     g = torch.Generator().manual_seed(seed)
-    train_ds, val_ds = random_split(ds, [n_train, len(ds) - n_train], generator=g)
+    train_ds, val_ds = random_split(ds, [n_train, n_val], generator=g)
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True,
                               num_workers=num_workers, pin_memory=True)
     val_loader = DataLoader(val_ds, batch_size=min(256, batch_size), shuffle=False,
