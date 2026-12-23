@@ -29,8 +29,10 @@ def graph_jet_masses(path):
         rows = file.root.row[:]
     rapidity, phi = pos[:, 0], pos[:, 1]
     momenta = np.stack([pt*np.cosh(rapidity), pt*np.cos(phi), pt*np.sin(phi), pt*np.sinh(rapidity)], 1)
-    sums = np.add.reduceat(momenta, offsets[:-1], axis=0)
-    sums[offsets[1:] == offsets[:-1]] = 0
+    nonempty = offsets[1:] > offsets[:-1]
+    sums = np.zeros((len(nonempty), 4), dtype=momenta.dtype)
+    if nonempty.any():
+        sums[nonempty] = np.add.reduceat(momenta, offsets[:-1][nonempty], axis=0)
     mass2 = sums[:, 0]**2 - (sums[:, 1:]**2).sum(1)
     return rows, (np.sqrt(np.clip(mass2, 0, None)) * 1e-3).reshape(-1, 2)
 
